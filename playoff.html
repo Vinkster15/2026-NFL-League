@@ -331,20 +331,17 @@ function build(standings, matchups, usernames) {
     if (!canAnyoneCatch && clinchDiv.has(top.id)) clinchOneSeed.add(top.id);
   }
 
-  // X: playoff clinch — 7th seed's current wins exceed 8th place's max possible wins
+  // X: playoff clinch — per team: their current wins exceed what 8th place can ever reach
   for (const conf of ['afc','nfc']) {
-    // Build all non-div-winner teams in conf sorted by wins desc
     const confTeams = all.filter(t => TEAMS[t.id] && TEAMS[t.id].conf === conf);
     const divWinnerIds = new Set(seeds[conf].filter(s => s.type === 'div').map(s => s.id));
     const wcCandidates = confTeams.filter(t => !divWinnerIds.has(t.id))
                                    .sort((a, b) => b.w - a.w || a.l - b.l);
-    const seventhSeed = seeds[conf][6]; // index 6 = seed 7
-    const eighthPlace = wcCandidates[3];  // first team outside WC spots (4th non-div-winner)
-    if (seventhSeed && eighthPlace) {
-      if (seventhSeed.w > n(eighthPlace.w) + (rem[eighthPlace.id] || 0)) {
-        // All 7 playoff teams in this conf have clinched their spots
-        for (const s of seeds[conf]) clinchPlayoff.add(s.id);
-      }
+    const eighthPlace = wcCandidates[3]; // first team outside WC spots
+    if (!eighthPlace) continue;
+    const eighthMax = n(eighthPlace.w) + (rem[eighthPlace.id] || 0);
+    for (const s of seeds[conf]) {
+      if (s.w > eighthMax) clinchPlayoff.add(s.id);
     }
   }
 
