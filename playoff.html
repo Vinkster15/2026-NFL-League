@@ -145,6 +145,46 @@ const DIV_NAMES = {
 const NAME_TO_ID = {};
 for (const [id, t] of Object.entries(TEAMS)) NAME_TO_ID[t.name] = id;
 
+// ── FINAL HARDCODED SEEDS (season complete) ────────────────────────
+const FINAL_SEEDS = {
+  afc: [
+    { id: 't16', type: 'div' }, // 1. Los Angeles Chargers
+    { id: 't12', type: 'div' }, // 2. New York Jets
+    { id: 't02', type: 'div' }, // 3. Cincinnati Bengals
+    { id: 't08', type: 'div' }, // 4. Tennessee Titans
+    { id: 't14', type: 'wc'  }, // 5. Kansas City Chiefs
+    { id: 't05', type: 'wc'  }, // 6. Houston Texans
+    { id: 't09', type: 'wc'  }, // 7. Buffalo Bills
+  ],
+  nfc: [
+    { id: 't29', type: 'div' }, // 1. Arizona Cardinals
+    { id: 't27', type: 'div' }, // 2. Philadelphia Eagles
+    { id: 't19', type: 'div' }, // 3. Green Bay Packers
+    { id: 't21', type: 'div' }, // 4. Atlanta Falcons
+    { id: 't32', type: 'wc'  }, // 5. Seattle Seahawks
+    { id: 't26', type: 'wc'  }, // 6. New York Giants
+    { id: 't28', type: 'wc'  }, // 7. Washington Commanders
+  ],
+};
+
+// Z = 1 seed, Y = div winner (not 1 seed), X = wild card
+const FINAL_CLINCH = {
+  't16': 'Z', // LAC — AFC 1 seed
+  't12': 'Y', // NYJ — AFC East winner
+  't02': 'Y', // CIN — AFC North winner
+  't08': 'Y', // TEN — AFC South winner
+  't14': 'X', // KC  — AFC WC5
+  't05': 'X', // HOU — AFC WC6
+  't09': 'X', // BUF — AFC WC7
+  't29': 'Z', // ARI — NFC 1 seed
+  't27': 'Y', // PHI — NFC East winner
+  't19': 'Y', // GB  — NFC North winner
+  't21': 'Y', // ATL — NFC South winner
+  't32': 'X', // SEA — NFC WC5
+  't26': 'X', // NYG — NFC WC6
+  't28': 'X', // WAS — NFC WC7
+};
+
 // safe number helper
 function n(v) { const x = Number(v); return isNaN(x) ? 0 : x; }
 
@@ -361,6 +401,69 @@ function render({ all, divs, seeds, wcPool, rem, clinchOneSeed, clinchDiv, clinc
   const out = document.getElementById('content');
   out.innerHTML = '';
 
+  // ── Tiebreaker Explanation Dropdown ─────────────────────────
+  const tbDetails = document.createElement('details');
+  tbDetails.style.cssText = 'margin-bottom:28px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden';
+  tbDetails.innerHTML = `
+    <summary style="cursor:pointer;padding:14px 18px;font-size:15px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);background:var(--surface2);border-bottom:1px solid var(--border);list-style:none;display:flex;align-items:center;gap:8px;user-select:none">
+      <span style="font-size:18px">📋</span> PLAYOFF TIEBREAKER EXPLANATION
+      <span style="margin-left:auto;font-size:12px;font-weight:400;color:var(--dim)">click to expand</span>
+    </summary>
+    <div style="padding:20px 24px;font-size:13px;line-height:1.75;color:var(--dim)">
+
+      <div style="font-size:14px;font-weight:900;color:#e74c3c;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px">🏈 AFC — Final Seedings</div>
+
+      <div style="margin-bottom:18px">
+        <div style="font-weight:700;color:var(--text);margin-bottom:6px">Division Champions (Seeds 1–4)</div>
+        <div style="margin-bottom:4px"><b style="color:var(--gold)">1 seed — Los Angeles Chargers (12-5)</b> · AFC West champions. Best overall record among all four AFC division winners. Clinched the AFC's #1 seed and first-round bye. <span style="color:var(--gold);font-weight:900">Z</span></div>
+        <div style="margin-bottom:4px"><b style="color:var(--blue)">2 seed — New York Jets (12-5)</b> · AFC East champions. Tied the Chargers at 12-5 overall but lost the head-to-head tiebreaker for the top seed. <span style="color:var(--blue);font-weight:900">Y</span></div>
+        <div style="margin-bottom:4px"><b style="color:var(--blue)">3 seed — Cincinnati Bengals</b> · AFC North champions. Won their division outright. <span style="color:var(--blue);font-weight:900">Y</span></div>
+        <div style="margin-bottom:4px"><b style="color:var(--blue)">4 seed — Tennessee Titans</b> · AFC South champions. Won their division outright. <span style="color:var(--blue);font-weight:900">Y</span></div>
+      </div>
+
+      <div style="margin-bottom:18px">
+        <div style="font-weight:700;color:var(--text);margin-bottom:6px">Wild Card Spots (Seeds 5–7)</div>
+        <p style="margin-bottom:8px">After the four division champions were seeded, the remaining AFC teams were ranked by overall record for the three wild card spots. Teams with better records moved ahead automatically — the NFL's overall record threshold eliminates teams before tiebreakers ever apply.</p>
+        <div style="margin-bottom:4px"><b style="color:var(--blue)">5 seed — Kansas City Chiefs</b> · Best record among non-division-winners in the AFC. <span style="color:#2ecc71;font-weight:900">X</span></div>
+        <div style="margin-bottom:4px"><b style="color:var(--blue)">6 seed — Houston Texans</b> · Second-best record among AFC wild card contenders. <span style="color:#2ecc71;font-weight:900">X</span></div>
+        <div style="margin-bottom:4px"><b style="color:var(--blue)">7 seed — Buffalo Bills</b> · Third-best record among AFC wild card contenders. <span style="color:#2ecc71;font-weight:900">X</span></div>
+        <div style="margin-bottom:4px;color:var(--red)"><b>Out — Baltimore Ravens (9-8)</b> · Finished 9th in the AFC — just outside the bubble. Not enough teams were eliminated above them to create a spot.</div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:20px 0">
+
+      <div style="font-size:14px;font-weight:900;color:#3498db;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px">🏈 NFC — Final Seedings</div>
+
+      <div style="margin-bottom:18px">
+        <div style="font-weight:700;color:var(--text);margin-bottom:6px">Division Champions (Seeds 1–4)</div>
+        <div style="margin-bottom:4px"><b style="color:var(--gold)">1 seed — Arizona Cardinals (12-5)</b> · NFC West champions. Best overall record among all four NFC division winners. Clinched the NFC's #1 seed and first-round bye. <span style="color:var(--gold);font-weight:900">Z</span></div>
+        <div style="margin-bottom:4px"><b style="color:var(--blue)">2 seed — Philadelphia Eagles (12-5)</b> · NFC East champions. Tied the Cardinals at 12-5 but lost the tiebreaker for the top seed. <span style="color:var(--blue);font-weight:900">Y</span></div>
+        <div style="margin-bottom:4px"><b style="color:var(--blue)">3 seed — Green Bay Packers</b> · NFC North champions. Won their division outright. <span style="color:var(--blue);font-weight:900">Y</span></div>
+        <div style="margin-bottom:4px"><b style="color:var(--blue)">4 seed — Atlanta Falcons</b> · NFC South champions. Won their division outright. <span style="color:var(--blue);font-weight:900">Y</span></div>
+      </div>
+
+      <div style="margin-bottom:18px">
+        <div style="font-weight:700;color:var(--text);margin-bottom:6px">Wild Card Spots (Seeds 5–7)</div>
+        <p style="margin-bottom:8px">The NFC wild card race came down to a critical rule: <b style="color:var(--text)">overall record is applied first</b>. A team with an inferior overall record is automatically eliminated before any tiebreakers are run, even head-to-head. The Carolina Panthers (8-9) were immediately eliminated because enough 9-8 teams existed to fill all three wild card spots.</p>
+        <div style="margin-bottom:4px"><b style="color:var(--blue)">5 seed — Seattle Seahawks</b> · Best record among NFC non-division-winners. Clinched comfortably. <span style="color:#2ecc71;font-weight:900">X</span></div>
+        <div style="margin-bottom:4px"><b style="color:var(--blue)">6 seed — New York Giants</b> · Second-best record among NFC wild card contenders. <span style="color:#2ecc71;font-weight:900">X</span></div>
+        <div style="margin-bottom:4px"><b style="color:var(--blue)">7 seed — Washington Commanders</b> · Won a 3-way tiebreaker (see below). <span style="color:#2ecc71;font-weight:900">X</span></div>
+      </div>
+
+      <div style="background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.2);border-radius:4px;padding:14px 18px;margin-bottom:12px">
+        <div style="font-weight:900;color:var(--blue);margin-bottom:8px">🔎 NFC #7 Seed — 3-Way Tiebreaker: Lions vs. Vikings vs. Commanders</div>
+        <p style="margin-bottom:8px">Three teams — <b style="color:var(--text)">Detroit Lions (9-8)</b>, <b style="color:var(--text)">Minnesota Vikings (9-8)</b>, and <b style="color:var(--text)">Washington Commanders (9-8)</b> — all finished with identical 9-8 overall records, competing for the final wild card spot.</p>
+        <p style="margin-bottom:8px"><b style="color:var(--text)">Step 1 — Division tiebreaker first.</b> Detroit and Minnesota are both in the NFC North. Per NFL rules, when multiple teams from the same division are involved, that division must first produce a single representative using the division tiebreaker before the multi-team wild card tiebreaker is applied. Detroit held a <b style="color:var(--text)">2-0 head-to-head advantage</b> over Minnesota, eliminating the Vikings from contention.</p>
+        <p style="margin-bottom:8px"><b style="color:var(--text)">Step 2 — Head-to-head (Detroit vs. Washington).</b> Detroit and Washington play in different divisions. No head-to-head games were played between them this season, so this tiebreaker did not apply.</p>
+        <p style="margin-bottom:8px"><b style="color:var(--text)">Step 3 — Conference record.</b> Both Detroit and Washington finished <b style="color:var(--text)">7-5</b> in conference play. Tied — move to the next tiebreaker.</p>
+        <p style="margin-bottom:4px"><b style="color:var(--text)">Step 4 — Common games record (minimum 4 common opponents required).</b> Detroit and Washington shared enough common opponents to apply this tiebreaker. Washington went <b style="color:var(--text)">3-3 (.500)</b> against those opponents; Detroit went <b style="color:var(--text)">2-4 (.333)</b>. <b style="color:#2ecc71">Washington wins the tiebreaker → #7 seed.</b> Detroit is eliminated.</p>
+        <p style="margin-top:8px;color:var(--red)"><b>Also eliminated: Carolina Panthers (8-9)</b> — automatically excluded before tiebreakers were even applied, because their overall record (8-9) was inferior to the three 9-8 teams competing for the spot.</p>
+      </div>
+
+    </div>
+  `;
+  out.appendChild(tbDetails);
+
   // ── Legend ──────────────────────────────────────────────────
   const legendDiv = document.createElement('div');
   legendDiv.className = 'legend';
@@ -473,78 +576,23 @@ function render({ all, divs, seeds, wcPool, rem, clinchOneSeed, clinchDiv, clinc
   }
   out.appendChild(divGrid);
 
-  // ── Wild Card Race ──────────────────────────────────────────
-  const wcLabel = document.createElement('div');
-  wcLabel.className = 'section-label';
-  wcLabel.textContent = 'Wild Card Race — What\'s Needed';
-  out.appendChild(wcLabel);
-
-  const wcRow = document.createElement('div');
-  wcRow.className = 'conf-row';
-
-  for (const conf of ['afc','nfc']) {
-    const card = document.createElement('div');
-    card.className = 'conf-card';
-
-    const head = document.createElement('div');
-    head.className = `conf-head ${conf}`;
-    head.textContent = conf.toUpperCase() + ' Wild Card Race';
-    card.appendChild(head);
-
-    const pool = wcPool[conf];
-    const cutoff = pool[2]; // current WC3
-
-    pool.slice(0, 8).forEach((t, i) => {
-      const inPlayoffs = i < 3;
-      const gLeft = rem[t.id] || 0;
-
-      // Games Back from WC3 cutline: ((cutoff.W - t.W) + (t.L - cutoff.L)) / 2
-      const gb = cutoff ? ((n(cutoff.w) - n(t.w)) + (n(t.l) - n(cutoff.l))) / 2 : 0;
-      const gbFmt = gb === 0 ? '0' : (gb % 1 === 0 ? gb.toFixed(0) : gb.toFixed(1));
-
-      let status = '';
-      if (inPlayoffs) {
-        status = gLeft === 0
-          ? `<span style="color:var(--green);font-weight:700">✓ Season complete — in</span>`
-          : `<span style="color:var(--blue)">Currently WC${i+1} · ${gLeft} GL</span>`;
-      } else {
-        if (gLeft === 0) {
-          status = `<span style="color:var(--red);font-weight:700">✗ Season complete — out</span>`;
-        } else if (cutoff && n(t.w) + gLeft < n(cutoff.w)) {
-          // Can't reach even cutoff's current win total
-          status = `<span style="color:var(--red)">✗ Eliminated (${gbFmt} GB)</span>`;
-        } else {
-          status = `<span style="color:var(--dim)">${gbFmt} GB from WC3 · ${gLeft} GL · needs wins + help</span>`;
-        }
-      }
-
-      const row = document.createElement('div');
-      row.className = 'seed-row';
-      row.style.background = inPlayoffs ? 'rgba(96,165,250,.04)' : '';
-      row.innerHTML = `
-        <div class="seed-num" style="font-size:14px;color:${inPlayoffs ? 'var(--blue)' : 'var(--muted)'}">
-          ${inPlayoffs ? 'WC'+(i+1) : '#'+(i+1)}
-        </div>
-        <div class="seed-info">
-          <div class="seed-name" style="font-size:13px">${t.name}${t.owner ? ` <span style="font-size:11px;color:var(--muted);font-weight:400">(${t.owner})</span>` : ''}</div>
-          <div style="font-size:12px;margin-top:2px">${status}</div>
-        </div>
-        <div style="text-align:right">
-          <div class="seed-rec" style="font-size:13px">${rec(t.w, t.l, t.t)}</div>
-        </div>
-      `;
-      card.appendChild(row);
-    });
-
-    wcRow.appendChild(card);
-  }
-  out.appendChild(wcRow);
 }
 
 (async () => {
   try {
     const { standings, matchups, usernames } = await load();
     const data = build(standings, matchups, usernames);
+
+    // ── Inject final hardcoded seeds & clinch ──────────────────
+    const sMap2 = {};
+    for (const t of data.all) sMap2[t.id] = t;
+    for (const conf of ['afc', 'nfc']) {
+      data.seeds[conf] = FINAL_SEEDS[conf].map(s => ({ ...sMap2[s.id], type: s.type }));
+    }
+    data.clinchOneSeed = new Set(Object.entries(FINAL_CLINCH).filter(([,v])=>v==='Z').map(([k])=>k));
+    data.clinchDiv     = new Set(Object.entries(FINAL_CLINCH).filter(([,v])=>v==='Y').map(([k])=>k));
+    data.clinchPlayoff = new Set(Object.entries(FINAL_CLINCH).filter(([,v])=>v==='X').map(([k])=>k));
+
     document.getElementById('status').style.display = 'none';
     document.getElementById('content').style.display = '';
     render(data);
