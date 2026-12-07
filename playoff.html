@@ -72,6 +72,16 @@
     .spin{width:36px;height:36px;border:3px solid var(--border2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
     @keyframes spin{to{transform:rotate(360deg)}}
     footer{border-top:1px solid var(--border);padding:20px;text-align:center;font-size:12px;color:var(--muted);margin-top:40px}
+    .tb-details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:20px}
+    .tb-summary{padding:12px 16px;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+    .tb-summary::-webkit-details-marker{display:none}
+    .tb-summary::before{content:'▶';font-size:10px;transition:transform .2s}
+    details[open] .tb-summary::before{transform:rotate(90deg)}
+    .tb-body{padding:4px 16px 16px;font-size:13px;line-height:1.65;color:var(--dim)}
+    .tb-body h3{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin:12px 0 6px}
+    .tb-body h3.afc-h{color:#e74c3c}
+    .tb-body p{margin-bottom:6px}
+    .tb-body strong{color:var(--text)}
   </style>
 </head>
 <body>
@@ -403,63 +413,21 @@ function render({ all, divs, seeds, wcPool, rem, clinchOneSeed, clinchDiv, clinc
 
   // ── Tiebreaker Explanation Dropdown ─────────────────────────
   const tbDetails = document.createElement('details');
-  tbDetails.style.cssText = 'margin-bottom:28px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden';
+  tbDetails.className = 'tb-details';
   tbDetails.innerHTML = `
-    <summary style="cursor:pointer;padding:14px 18px;font-size:15px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);background:var(--surface2);border-bottom:1px solid var(--border);list-style:none;display:flex;align-items:center;gap:8px;user-select:none">
-      <span style="font-size:18px">📋</span> PLAYOFF TIEBREAKER EXPLANATION
-      <span style="margin-left:auto;font-size:12px;font-weight:400;color:var(--dim)">click to expand</span>
-    </summary>
-    <div style="padding:20px 24px;font-size:13px;line-height:1.75;color:var(--dim)">
-
-      <div style="font-size:14px;font-weight:900;color:#e74c3c;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px">🏈 AFC — Final Seedings</div>
-
-      <div style="margin-bottom:18px">
-        <div style="font-weight:700;color:var(--text);margin-bottom:6px">Division Champions (Seeds 1–4)</div>
-        <div style="margin-bottom:4px"><b style="color:var(--gold)">1 seed — Los Angeles Chargers (12-5)</b> · AFC West champions. Best overall record among all four AFC division winners. Clinched the AFC's #1 seed and first-round bye. <span style="color:var(--gold);font-weight:900">Z</span></div>
-        <div style="margin-bottom:4px"><b style="color:var(--blue)">2 seed — New York Jets (12-5)</b> · AFC East champions. Tied the Chargers at 12-5 overall but lost the head-to-head tiebreaker for the top seed. <span style="color:var(--blue);font-weight:900">Y</span></div>
-        <div style="margin-bottom:4px"><b style="color:var(--blue)">3 seed — Cincinnati Bengals</b> · AFC North champions. Won their division outright. <span style="color:var(--blue);font-weight:900">Y</span></div>
-        <div style="margin-bottom:4px"><b style="color:var(--blue)">4 seed — Tennessee Titans</b> · AFC South champions. Won their division outright. <span style="color:var(--blue);font-weight:900">Y</span></div>
-      </div>
-
-      <div style="margin-bottom:18px">
-        <div style="font-weight:700;color:var(--text);margin-bottom:6px">Wild Card Spots (Seeds 5–7)</div>
-        <p style="margin-bottom:8px">After the four division champions were seeded, the remaining AFC teams were ranked by overall record for the three wild card spots. Teams with better records moved ahead automatically — the NFL's overall record threshold eliminates teams before tiebreakers ever apply.</p>
-        <div style="margin-bottom:4px"><b style="color:var(--blue)">5 seed — Kansas City Chiefs</b> · Best record among non-division-winners in the AFC. <span style="color:#2ecc71;font-weight:900">X</span></div>
-        <div style="margin-bottom:4px"><b style="color:var(--blue)">6 seed — Houston Texans</b> · Second-best record among AFC wild card contenders. <span style="color:#2ecc71;font-weight:900">X</span></div>
-        <div style="margin-bottom:4px"><b style="color:var(--blue)">7 seed — Buffalo Bills</b> · Third-best record among AFC wild card contenders. <span style="color:#2ecc71;font-weight:900">X</span></div>
-        <div style="margin-bottom:4px;color:var(--red)"><b>Out — Baltimore Ravens (9-8)</b> · Finished 9th in the AFC — just outside the bubble. Not enough teams were eliminated above them to create a spot.</div>
-      </div>
-
-      <hr style="border:none;border-top:1px solid var(--border);margin:20px 0">
-
-      <div style="font-size:14px;font-weight:900;color:#3498db;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px">🏈 NFC — Final Seedings</div>
-
-      <div style="margin-bottom:18px">
-        <div style="font-weight:700;color:var(--text);margin-bottom:6px">Division Champions (Seeds 1–4)</div>
-        <div style="margin-bottom:4px"><b style="color:var(--gold)">1 seed — Arizona Cardinals (12-5)</b> · NFC West champions. Best overall record among all four NFC division winners. Clinched the NFC's #1 seed and first-round bye. <span style="color:var(--gold);font-weight:900">Z</span></div>
-        <div style="margin-bottom:4px"><b style="color:var(--blue)">2 seed — Philadelphia Eagles (12-5)</b> · NFC East champions. Tied the Cardinals at 12-5 but lost the tiebreaker for the top seed. <span style="color:var(--blue);font-weight:900">Y</span></div>
-        <div style="margin-bottom:4px"><b style="color:var(--blue)">3 seed — Green Bay Packers</b> · NFC North champions. Won their division outright. <span style="color:var(--blue);font-weight:900">Y</span></div>
-        <div style="margin-bottom:4px"><b style="color:var(--blue)">4 seed — Atlanta Falcons</b> · NFC South champions. Won their division outright. <span style="color:var(--blue);font-weight:900">Y</span></div>
-      </div>
-
-      <div style="margin-bottom:18px">
-        <div style="font-weight:700;color:var(--text);margin-bottom:6px">Wild Card Spots (Seeds 5–7)</div>
-        <p style="margin-bottom:8px">The NFC wild card race came down to a critical rule: <b style="color:var(--text)">overall record is applied first</b>. A team with an inferior overall record is automatically eliminated before any tiebreakers are run, even head-to-head. The Carolina Panthers (8-9) were immediately eliminated because enough 9-8 teams existed to fill all three wild card spots.</p>
-        <div style="margin-bottom:4px"><b style="color:var(--blue)">5 seed — Seattle Seahawks</b> · Best record among NFC non-division-winners. Clinched comfortably. <span style="color:#2ecc71;font-weight:900">X</span></div>
-        <div style="margin-bottom:4px"><b style="color:var(--blue)">6 seed — New York Giants</b> · Second-best record among NFC wild card contenders. <span style="color:#2ecc71;font-weight:900">X</span></div>
-        <div style="margin-bottom:4px"><b style="color:var(--blue)">7 seed — Washington Commanders</b> · Won a 3-way tiebreaker (see below). <span style="color:#2ecc71;font-weight:900">X</span></div>
-      </div>
-
-      <div style="background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.2);border-radius:4px;padding:14px 18px;margin-bottom:12px">
-        <div style="font-weight:900;color:var(--blue);margin-bottom:8px">🔎 NFC #7 Seed — 3-Way Tiebreaker: Lions vs. Vikings vs. Commanders</div>
-        <p style="margin-bottom:8px">Three teams — <b style="color:var(--text)">Detroit Lions (9-8)</b>, <b style="color:var(--text)">Minnesota Vikings (9-8)</b>, and <b style="color:var(--text)">Washington Commanders (9-8)</b> — all finished with identical 9-8 overall records, competing for the final wild card spot.</p>
-        <p style="margin-bottom:8px"><b style="color:var(--text)">Step 1 — Division tiebreaker first.</b> Detroit and Minnesota are both in the NFC North. Per NFL rules, when multiple teams from the same division are involved, that division must first produce a single representative using the division tiebreaker before the multi-team wild card tiebreaker is applied. Detroit held a <b style="color:var(--text)">2-0 head-to-head advantage</b> over Minnesota, eliminating the Vikings from contention.</p>
-        <p style="margin-bottom:8px"><b style="color:var(--text)">Step 2 — Head-to-head (Detroit vs. Washington).</b> Detroit and Washington play in different divisions. No head-to-head games were played between them this season, so this tiebreaker did not apply.</p>
-        <p style="margin-bottom:8px"><b style="color:var(--text)">Step 3 — Conference record.</b> Both Detroit and Washington finished <b style="color:var(--text)">7-5</b> in conference play. Tied — move to the next tiebreaker.</p>
-        <p style="margin-bottom:4px"><b style="color:var(--text)">Step 4 — Common games record (minimum 4 common opponents required).</b> Detroit and Washington shared enough common opponents to apply this tiebreaker. Washington went <b style="color:var(--text)">3-3 (.500)</b> against those opponents; Detroit went <b style="color:var(--text)">2-4 (.333)</b>. <b style="color:#2ecc71">Washington wins the tiebreaker → #7 seed.</b> Detroit is eliminated.</p>
-        <p style="margin-top:8px;color:var(--red)"><b>Also eliminated: Carolina Panthers (8-9)</b> — automatically excluded before tiebreakers were even applied, because their overall record (8-9) was inferior to the three 9-8 teams competing for the spot.</p>
-      </div>
-
+    <summary class="tb-summary">Playoff Tiebreaker Explanation</summary>
+    <div class="tb-body">
+      <h3 class="afc-h">AFC Seeding</h3>
+      <p><strong>#1 Seed — Los Angeles Chargers (13-4):</strong> Best overall record among all four AFC division winners. No tiebreaker needed; Chargers earn the #1 seed and first-round bye.</p>
+      <p><strong>#2 Seed — New York Jets (12-5) over Cincinnati Bengals (12-5):</strong> Both division winners finished 12-5. Tiebreaker 1 (head-to-head): Jets and Bengals never played each other. Tiebreaker 2 (conference record): Jets 9-3 (.750) vs. Bengals 9-3 (.750) — tied. Tiebreaker 3 (common games, 4 shared opponents — Tennessee, Cleveland, Miami, Kansas City): Jets went 4-1 (.800); Bengals went 3-2 (.600). Jets win and claim the #2 seed; Bengals get #3.</p>
+      <p><strong>#4 Seed — Tennessee Titans (11-6):</strong> Worst record among the four AFC division winners. No tiebreaker needed.</p>
+      <p><strong>Wild Card #5 — Kansas City Chiefs (11-6):</strong> Best record among all non-division winners in the AFC. No tiebreaker needed.</p>
+      <p><strong>Wild Cards #6 &amp; #7 — Houston Texans (9-8) and Buffalo Bills (9-8) over Baltimore Ravens (9-8):</strong> Three teams finished 9-8. Head-to-head sweep: Houston beat Buffalo in Week 1 (165.44–144.16) and beat Baltimore in Week 12 (128.88–120.60) — Texans sweep both and earn the #6 seed. Buffalo beat Baltimore in Week 8 (164.02–150.28), giving the Bills the #7 seed. Ravens are eliminated.</p>
+      <h3>NFC Seeding</h3>
+      <p><strong>#1 Seed — Arizona Cardinals (12-5) over Philadelphia Eagles (12-5):</strong> Both division winners finished 12-5. Tiebreaker 1 (head-to-head): Arizona beat Philadelphia in Week 13 (194.82–144.58). Cardinals earn the #1 seed; Eagles get #2.</p>
+      <p><strong>Division seeds 3 &amp; 4:</strong> Green Bay Packers (11-6) earn the #3 seed; Atlanta Falcons (10-7) earn the #4 seed — no tiebreakers needed among the remaining division winners.</p>
+      <p><strong>Wild Card #5 — Seattle Seahawks (10-7) over New York Giants (10-7):</strong> Both teams finished 10-7. Tiebreaker 1 (head-to-head): Seattle beat New York in Week 14. Seahawks earn the #5 seed; Giants get #6.</p>
+      <p><strong>Wild Card #7 — Washington Commanders (9-8) over Detroit Lions (9-8) and Minnesota Vikings (9-8):</strong> Three teams finished 9-8. Step 1 — division tiebreaker: Detroit and Minnesota are both NFC North teams; Detroit holds a 2-0 head-to-head advantage over Minnesota (Week 8: 153.30–109.88; Week 15: 96.90–88.44), eliminating the Vikings. Step 2 — Washington vs. Detroit: no head-to-head games were played. Step 3 — conference record: both finished 7-5 — tied. Step 4 — common games (5 shared opponents: New York Giants, Arizona Cardinals, Tennessee Titans, Atlanta Falcons, Minnesota Vikings): Washington went 3-3 (.500); Detroit went 2-4 (.333). Commanders win the tiebreaker and claim the final playoff spot. Carolina Panthers (8-9) were automatically eliminated before tiebreakers applied — their record was inferior to all three 9-8 teams.</p>
     </div>
   `;
   out.appendChild(tbDetails);
