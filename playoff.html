@@ -82,6 +82,9 @@
     .tb-body h3.afc-h{color:#e74c3c}
     .tb-body p{margin-bottom:6px}
     .tb-body strong{color:var(--text)}
+    .cons-details{border-left:4px solid var(--red)}
+    .cons-details .tb-summary{color:var(--red)}
+    .cons-note{background:rgba(231,76,60,.10);border:1px solid rgba(231,76,60,.35);border-radius:var(--radius);padding:8px 12px;margin:6px 0 10px;font-size:12px;font-weight:700;color:var(--text)}
   </style>
 </head>
 <body>
@@ -484,6 +487,39 @@ function render({ all, divs, seeds, wcPool, rem, clinchOneSeed, clinchDiv, clinc
   divHtml += '</div>';
   divDetails.innerHTML = divHtml;
   out.appendChild(divDetails);
+
+  // ── Conference Championship + Consolation Dropdown ──────────
+  // Champ: Divisional winners. Consolation: Divisional losers within each conference.
+  const CONF_ROUND = {
+    afc: { champ: [[1, 4]], cons: [[0, 2]] }, // #2 NYJ v #5 KC · #1 LAC v #3 CIN
+    nfc: { champ: [[0, 1]], cons: [[2, 3]] }, // #1 ARI v #2 PHI · #3 GB v #4 ATL
+  };
+  const ccDetails = document.createElement('details');
+  ccDetails.className = 'tb-details';
+  let ccHtml = '<summary class="tb-summary">Conference Championship Matchups</summary><div class="tb-body">';
+  const ccLine = (s, a, b) => `<p><strong>#${a+1} ${s[a].name}</strong> (${tLabel(s[a])}) vs <strong>#${b+1} ${s[b].name}</strong> (${tLabel(s[b])})</p>`;
+  for (const conf of ['afc','nfc']) {
+    const s = seeds[conf];
+    ccHtml += `<h3${conf==='afc' ? ' class="afc-h"' : ''}>${conf.toUpperCase()}</h3>`;
+    for (const [a, b] of CONF_ROUND[conf].champ) ccHtml += ccLine(s, a, b);
+  }
+  ccHtml += '</div>';
+  ccDetails.innerHTML = ccHtml;
+  out.appendChild(ccDetails);
+
+  // Consolation — separate, clearly labeled section
+  const consDetails = document.createElement('details');
+  consDetails.className = 'tb-details cons-details';
+  let consHtml = '<summary class="tb-summary">Consolation Matchups</summary><div class="tb-body">';
+  consHtml += '<div class="cons-note">CONSOLATION GAMES — not part of the playoff bracket. These teams were eliminated in the Divisional Round and play each other within their conference.</div>';
+  for (const conf of ['afc','nfc']) {
+    const s = seeds[conf];
+    consHtml += `<h3${conf==='afc' ? ' class="afc-h"' : ''}>${conf.toUpperCase()} Consolation</h3>`;
+    for (const [a, b] of CONF_ROUND[conf].cons) consHtml += ccLine(s, a, b);
+  }
+  consHtml += '</div>';
+  consDetails.innerHTML = consHtml;
+  out.appendChild(consDetails);
 
   // ── Legend ──────────────────────────────────────────────────
   const legendDiv = document.createElement('div');
